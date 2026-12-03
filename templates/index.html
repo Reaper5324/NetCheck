@@ -1,0 +1,1497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetCheck Home</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(ellipse at 12% 0%, #1b2b45 0, transparent 38%),
+                #101827;
+            color: #e5eaf2;
+        }
+
+        header {
+            padding: 22px 5%;
+            background: #172337;
+            border-bottom: 1px solid #29374b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .subtitle {
+            color: #91a2ba;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        main {
+            max-width: 1440px;
+            margin: 34px auto 56px;
+            padding: 0 28px;
+        }
+
+        .section-title {
+            margin: 34px 0 14px;
+            font-size: 17px;
+            letter-spacing: 0.01em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #1b2b42, #172438);
+            border: 1px solid #2b3b52;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 12px 30px rgb(3 10 20 / 14%);
+        }
+
+        .card h3 {
+            margin: 0 0 15px;
+            color: #a9bad0;
+            font-size: 14px;
+        }
+
+        .metric-card {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .metric-card::after {
+            position: absolute;
+            top: -48px;
+            right: -42px;
+            width: 130px;
+            height: 130px;
+            border: 1px solid rgb(148 163 184 / 10%);
+            border-radius: 50%;
+            content: "";
+            pointer-events: none;
+        }
+
+        .metric-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .metric-heading h3 {
+            margin-bottom: 0;
+        }
+
+        .metric-heading .status {
+            margin-top: 0;
+        }
+
+        .metric-card .value {
+            margin-top: 20px;
+            font-size: clamp(26px, 3vw, 34px);
+            letter-spacing: -0.035em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-visual {
+            display: grid;
+            grid-template-columns: minmax(60px, 1fr) 132px;
+            align-items: center;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .meter-wrap {
+            min-width: 0;
+        }
+
+        .meter-track {
+            height: 7px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #0e1726;
+        }
+
+        .meter-fill {
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #34d399, #60a5fa);
+            transition: width 350ms ease, background 200ms ease;
+        }
+
+        .meter-fill.warning {
+            background: linear-gradient(90deg, #fbbf24, #fb7185);
+        }
+
+        .meter-caption {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 7px;
+            color: #8294ad;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .metric-sparkline {
+            display: block;
+            width: 100%;
+            height: 44px;
+            overflow: visible;
+        }
+
+        .metric-trend {
+            min-height: 16px;
+            margin-top: 8px;
+            color: #91a2ba;
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .muted {
+            color: #91a2ba;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            background: #26384b;
+        }
+
+        .status::before {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+            vertical-align: 1px;
+        }
+
+        .online {
+            color: #4ade80;
+        }
+
+        .offline {
+            color: #fb7185;
+        }
+
+        .unknown {
+            color: #fbbf24;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:focus-visible,
+        select:focus-visible,
+        input:focus-visible {
+            outline: 2px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #2b3b52;
+            text-align: left;
+        }
+
+        th {
+            color: #91a2ba;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .notice {
+            color: #91a2ba;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .device-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .device-summary {
+            color: #91a2ba;
+            font-size: 13px;
+        }
+
+        .device-state {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: #26384b;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .device-state.good {
+            color: #4ade80;
+        }
+
+        .device-state.caution {
+            color: #fbbf24;
+        }
+
+        .device-state.neutral {
+            color: #a9bad0;
+        }
+
+        .health-components {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .health-component {
+            background: #172337;
+            border: 1px solid #2b3b52;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .health-component strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .health-problems {
+            margin: 14px 0 0;
+            padding-left: 20px;
+            color: #fbbf24;
+        }
+
+        .chart-toolbar,
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .chart-toolbar {
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .chart-legend {
+            margin-top: 12px;
+            color: #a9bad0;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .chart-wrap {
+            overflow-x: auto;
+        }
+
+        #latency-chart {
+            display: block;
+            width: 100%;
+            min-width: 560px;
+            height: auto;
+        }
+
+        .device-name-editor {
+            display: flex;
+            gap: 6px;
+            min-width: 190px;
+        }
+
+        .device-name-editor input,
+        .chart-toolbar select {
+            min-width: 0;
+            padding: 7px;
+            color: #e5eaf2;
+            background: #101827;
+            border: 1px solid #43536b;
+            border-radius: 6px;
+        }
+
+        .device-name-editor input {
+            width: 125px;
+        }
+
+        .device-name-editor button {
+            padding: 7px 9px;
+        }
+
+        .status.degraded {
+            color: #fbbf24;
+        }
+
+        .status.healthy {
+            color: #4ade80;
+        }
+
+        @media (max-width: 700px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                margin-top: 22px;
+                padding: 0 14px;
+            }
+
+            .health-components {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 18px;
+            }
+
+            .section-title {
+                margin-top: 28px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .metric-visual {
+                grid-template-columns: minmax(70px, 1fr) 150px;
+            }
+
+            .chart-toolbar {
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>NetCheck Home</h1>
+        <div class="subtitle">Home Network Monitoring & Diagnostics</div>
+    </div>
+
+    <div id="app-status" class="status unknown">
+        Connecting...
+    </div>
+</header>
+
+<main>
+
+    <h2 class="section-title">Connectivity overview</h2>
+
+    <div class="grid">
+
+        <div class="card metric-card">
+            <div class="metric-heading">
+                <h3>Router</h3>
+                <div class="status unknown" id="router-status">Loading</div>
+            </div>
+            <div class="value" id="router-latency">--</div>
+            <div class="muted" id="router-target">Gateway</div>
+            <div class="metric-visual">
+                <div class="meter-wrap">
+                    <div class="meter-track" role="meter" aria-label="Router latency relative to warning threshold"
+                         aria-valuemin="0" aria-valuemax="150" id="router-meter">
+                        <span class="meter-fill" id="router-meter-fill"></span>
+                    </div>
+                    <div class="meter-caption">
+                        <span>0 ms</span>
+                        <span class="meter-threshold">150 ms warn</span>
+                    </div>
+                </div>
+                <svg class="metric-sparkline" id="router-sparkline" viewBox="0 0 160 44"
+                     role="img" aria-label="Router latency trend, loading"></svg>
+            </div>
+            <div class="metric-trend" id="router-trend-summary">Waiting for history</div>
+        </div>
+
+        <div class="card metric-card">
+            <div class="metric-heading">
+                <h3>Internet</h3>
+                <div class="status unknown" id="internet-status">Loading</div>
+            </div>
+            <div class="value" id="internet-latency">--</div>
+            <div class="muted" id="internet-target">External TCP connection</div>
+            <div class="metric-visual">
+                <div class="meter-wrap">
+                    <div class="meter-track" role="meter" aria-label="Internet latency relative to warning threshold"
+                         aria-valuemin="0" aria-valuemax="150" id="internet-meter">
+                        <span class="meter-fill" id="internet-meter-fill"></span>
+                    </div>
+                    <div class="meter-caption">
+                        <span>0 ms</span>
+                        <span class="meter-threshold">150 ms warn</span>
+                    </div>
+                </div>
+                <svg class="metric-sparkline" id="internet-sparkline" viewBox="0 0 160 44"
+                     role="img" aria-label="Internet latency trend, loading"></svg>
+            </div>
+            <div class="metric-trend" id="internet-trend-summary">Waiting for history</div>
+        </div>
+
+        <div class="card metric-card">
+            <div class="metric-heading">
+                <h3>DNS</h3>
+                <div class="status unknown" id="dns-status">Loading</div>
+            </div>
+            <div class="value" id="dns-latency">--</div>
+            <div class="muted" id="dns-target">Domain resolution</div>
+            <div class="metric-visual">
+                <div class="meter-wrap">
+                    <div class="meter-track" role="meter" aria-label="DNS latency relative to warning threshold"
+                         aria-valuemin="0" aria-valuemax="150" id="dns-meter">
+                        <span class="meter-fill" id="dns-meter-fill"></span>
+                    </div>
+                    <div class="meter-caption">
+                        <span>0 ms</span>
+                        <span class="meter-threshold">150 ms warn</span>
+                    </div>
+                </div>
+                <svg class="metric-sparkline" id="dns-sparkline" viewBox="0 0 160 44"
+                     role="img" aria-label="DNS latency trend, loading"></svg>
+            </div>
+            <div class="metric-trend" id="dns-trend-summary">Waiting for history</div>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Latency history</h2>
+    <div class="card">
+        <div class="chart-toolbar">
+            <div>
+                <strong>Response time over time</strong>
+                <div class="muted">Lower is faster · dashed line marks the configured warning threshold</div>
+            </div>
+            <label for="latency-range">Time range</label>
+            <select id="latency-range">
+                <option value="1">Last hour</option>
+                <option value="6">Last 6 hours</option>
+                <option value="24" selected>Last 24 hours</option>
+                <option value="168">Last 7 days</option>
+                <option value="720">Last 30 days</option>
+            </select>
+            <span class="device-summary" id="latency-chart-state">Loading latency history...</span>
+        </div>
+        <div class="chart-wrap">
+            <svg id="latency-chart" viewBox="0 0 900 300" role="img"
+                 aria-label="Router, internet and DNS latency history"></svg>
+        </div>
+        <div class="chart-legend" id="latency-chart-legend"></div>
+        <div class="notice">
+            Missing points indicate failed checks or measurements without a latency value.
+            Latency warning thresholds are shown when configured.
+        </div>
+    </div>
+
+    <h2 class="section-title">Network health</h2>
+
+    <div class="card" id="health-panel" aria-live="polite">
+        <div class="device-toolbar">
+            <div>
+                <strong id="health-status" class="status unknown">Loading</strong>
+                <div class="muted" id="health-summary">Loading recent network measurements...</div>
+            </div>
+            <div class="device-summary" id="last-successful-monitoring">
+                Last successful monitoring: Unknown
+            </div>
+        </div>
+        <div class="health-components" id="health-components"></div>
+        <ul class="health-problems" id="health-problems"></ul>
+        <div class="notice" id="health-thresholds"></div>
+    </div>
+
+    <h2 class="section-title">Network information</h2>
+
+    <div class="card">
+        <div id="network-info">Loading network information...</div>
+    </div>
+
+    <h2 class="section-title">Discovered devices</h2>
+
+    <div class="card">
+        <div class="device-toolbar">
+            <div>
+                <strong id="device-count">No scan performed</strong>
+                <div class="muted" id="device-scan-time">
+                    Device discovery only runs when you request it.
+                </div>
+            </div>
+            <button id="discover-button" onclick="discoverDevices()">
+                Discover devices
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Friendly name</th>
+                        <th>Manufacturer</th>
+                        <th>IP address</th>
+                        <th>MAC address</th>
+                        <th>Device role</th>
+                        <th>First seen</th>
+                        <th>Last seen</th>
+                        <th>Latest scan</th>
+                        <th>ARP state</th>
+                        <th>ICMP check</th>
+                    </tr>
+                </thead>
+                <tbody id="devices-body">
+                    <tr>
+                        <td colspan="10">Loading saved device history...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="notice">
+            Discovery reports devices visible in the Windows neighbour cache.
+            A missing ping response does not prove that a device is offline.
+        </div>
+    </div>
+
+    <h2 class="section-title">Monitoring controls</h2>
+
+    <div class="toolbar">
+        <button id="refresh-button" onclick="refreshDashboard()">
+            Refresh dashboard
+        </button>
+
+        <button id="diagnostics-button" onclick="runDiagnostics()">
+            Run diagnostics now
+        </button>
+    </div>
+
+    <div class="notice" id="last-updated">
+        Waiting for measurements...
+    </div>
+
+    <h2 class="section-title">Monitoring history</h2>
+
+    <div class="card table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time (SAST)</th>
+                    <th>Check</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Latency</th>
+                </tr>
+            </thead>
+
+            <tbody id="history-body">
+                <tr>
+                    <td colspan="5">Loading history...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="notice">
+        NetCheck Home · Local network monitoring
+    </div>
+
+</main>
+
+<script>
+    const API = "";
+    let gatewayAddress = null;
+    let chartWarningThresholdMs = 150;
+    let refreshInProgress = false;
+    const latestChecks = {};
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const CHECK_COLORS = {
+        router: "#4ade80",
+        internet: "#60a5fa",
+        dns: "#c084fc"
+    };
+
+    function setStatus(id, status) {
+        const element = document.getElementById(id);
+        const normalized = String(status || "unknown").toLowerCase();
+        const statusClass = {
+            healthy: "healthy",
+            online: "online",
+            degraded: "degraded",
+            offline: "offline",
+            error: "unknown",
+            unknown: "unknown"
+        }[normalized] || "unknown";
+
+        element.textContent = normalized.toUpperCase();
+        element.className = "status " + statusClass;
+    }
+
+    function updateLatencyMeter(name, result) {
+        const meter = document.getElementById(name + "-meter");
+        const fill = document.getElementById(name + "-meter-fill");
+        const latency = Number(result?.latency_ms);
+        const hasLatency = result?.latency_ms != null &&
+            Number.isFinite(latency) && latency >= 0;
+        const threshold = Math.max(Number(chartWarningThresholdMs) || 150, 1);
+        const visibleLatency = hasLatency ? Math.min(latency, threshold) : 0;
+
+        meter.setAttribute("aria-valuemax", String(threshold));
+        meter.setAttribute(
+            "aria-valuenow",
+            String(hasLatency ? Math.min(latency, threshold) : 0)
+        );
+        meter.setAttribute(
+            "aria-valuetext",
+            hasLatency
+                ? latency.toFixed(2) + " ms; warning at " + threshold + " ms"
+                : "No latency measurement"
+        );
+        fill.style.width = (visibleLatency / threshold * 100) + "%";
+        fill.classList.toggle("warning", hasLatency && latency >= threshold);
+        document.querySelectorAll(".meter-threshold").forEach(label => {
+            label.textContent = threshold + " ms warn";
+        });
+    }
+
+    function displayCheck(name, result) {
+        result = result || {};
+        latestChecks[name] = result;
+        const latency = Number(result.latency_ms);
+        document.getElementById(name + "-latency").textContent =
+            result.latency_ms == null || !Number.isFinite(latency)
+                ? "--"
+                : latency.toFixed(2) + " ms";
+
+        document.getElementById(name + "-target").textContent =
+            result.target || result.domain || "Unknown target";
+
+        setStatus(name + "-status", result.status || "unknown");
+        updateLatencyMeter(name, result);
+    }
+
+    async function fetchJSON(url, options) {
+        const response = await fetch(API + url, options);
+        let payload;
+        try {
+            payload = await response.json();
+        } catch {
+            payload = null;
+        }
+
+        if (!response.ok) {
+            const detail = payload && typeof payload.detail === "string"
+                ? payload.detail
+                : "Request failed (" + response.status + ")";
+            throw new Error(detail);
+        }
+        return payload;
+    }
+
+    function formatTimestamp(value) {
+        if (!value) {
+            return "Unknown";
+        }
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+            ? "Unknown"
+            : date.toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" });
+    }
+
+    function showTableMessage(body, message, columnCount) {
+        body.replaceChildren();
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = columnCount;
+        cell.textContent = message;
+        row.appendChild(cell);
+        body.appendChild(row);
+    }
+
+    async function loadDiagnostics() {
+        try {
+            const data = await fetchJSON("/api/diagnostics");
+            displayCheck("router", data.router);
+            displayCheck("internet", data.internet);
+            displayCheck("dns", data.dns);
+            return true;
+        } catch (error) {
+            for (const component of ["router", "internet", "dns"]) {
+                displayCheck(component, { status: "unknown" });
+                document.getElementById(component + "-target").textContent =
+                    error.message;
+            }
+            return false;
+        }
+    }
+
+    async function loadNetwork() {
+        const info = document.getElementById("network-info");
+        try {
+            const data = await fetchJSON("/api/network");
+            const primary = data.primary_interface;
+            const config = Array.isArray(data.windows_configuration)
+                ? data.windows_configuration[0]
+                : null;
+            gatewayAddress = config?.Gateway || null;
+
+            if (!primary) {
+                info.textContent = data.windows_configuration_error
+                    ? "Network configuration unavailable: " +
+                      data.windows_configuration_error
+                    : "No primary network interface found.";
+                return true;
+            }
+
+            info.replaceChildren();
+            const rows = [
+                ["Interface", primary.name],
+                ["IP address", primary.ip_address],
+                ["Subnet", primary.network],
+                ["Gateway", config?.Gateway || "Unknown"],
+                [
+                    "DNS",
+                    Array.isArray(config?.DNS)
+                        ? config.DNS.join(", ")
+                        : config?.DNS || "Unknown"
+                ],
+                ["MAC address", primary.mac_address || "Unknown"]
+            ];
+            for (const [label, value] of rows) {
+                const paragraph = document.createElement("p");
+                const title = document.createElement("strong");
+                title.textContent = label + ": ";
+                paragraph.append(title, document.createTextNode(String(value ?? "Unknown")));
+                info.appendChild(paragraph);
+            }
+            if (data.windows_configuration_error) {
+                const warning = document.createElement("p");
+                warning.className = "notice";
+                warning.textContent = data.windows_configuration_error;
+                info.appendChild(warning);
+            }
+            return true;
+        } catch (error) {
+            gatewayAddress = null;
+            info.textContent = "Could not load network information: " + error.message;
+            return false;
+        }
+    }
+
+    async function loadHistory() {
+        const body = document.getElementById("history-body");
+        try {
+            const records = await fetchJSON("/api/history?limit=30");
+            body.replaceChildren();
+
+            if (!records.length) {
+                showTableMessage(body, "No monitoring records yet.", 5);
+                return true;
+            }
+
+            for (const record of records) {
+                const row = document.createElement("tr");
+                const latency = Number(record.latency_ms);
+                const values = [
+                    formatTimestamp(record.timestamp),
+                    String(record.check_type || "unknown").toUpperCase(),
+                    record.target || "--",
+                    String(record.status || "unknown").toUpperCase(),
+                    record.latency_ms == null || !Number.isFinite(latency)
+                        ? "--"
+                        : latency.toFixed(2) + " ms"
+                ];
+                for (const value of values) {
+                    const cell = document.createElement("td");
+                    cell.textContent = String(value);
+                    row.appendChild(cell);
+                }
+                body.appendChild(row);
+            }
+            return true;
+        } catch (error) {
+            showTableMessage(body, "Could not load monitoring history: " + error.message, 5);
+            return false;
+        }
+    }
+
+    function addDeviceCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value == null || value === "" ? "--" : String(value);
+        row.appendChild(cell);
+        return cell;
+    }
+
+    async function saveDeviceName(device, input, button, status) {
+        button.disabled = true;
+        status.textContent = "Saving...";
+        try {
+            const updated = await fetchJSON(
+                "/api/devices/" + encodeURIComponent(device.id),
+                {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ friendly_name: input.value })
+                }
+            );
+            input.value = updated.friendly_name || "";
+            status.textContent = "Saved";
+        } catch (error) {
+            status.textContent = "Save failed: " + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function loadKnownDevices() {
+        const body = document.getElementById("devices-body");
+        const count = document.getElementById("device-count");
+        const scanTime = document.getElementById("device-scan-time");
+
+        try {
+            const devices = await fetchJSON("/api/devices/known?limit=500");
+            body.replaceChildren();
+            count.textContent = devices.length + " saved device(s)";
+
+            if (!devices.length) {
+                showTableMessage(
+                    body,
+                    "No discovery history yet. Select Discover devices to scan the local subnet.",
+                    10
+                );
+                scanTime.textContent = "Discovery is manual and limited to the local subnet.";
+                return true;
+            }
+
+            for (const device of devices) {
+                const row = document.createElement("tr");
+                const nameCell = addDeviceCell(row, "");
+                const editor = document.createElement("div");
+                editor.className = "device-name-editor";
+                const input = document.createElement("input");
+                input.type = "text";
+                input.maxLength = 60;
+                input.placeholder = "Friendly name";
+                input.value = device.friendly_name || "";
+                input.setAttribute(
+                    "aria-label",
+                    "Friendly name for " + device.ip_address
+                );
+                const saveButton = document.createElement("button");
+                saveButton.type = "button";
+                saveButton.textContent = "Save";
+                const saveStatus = document.createElement("span");
+                saveStatus.className = "device-summary";
+                saveButton.addEventListener("click", () => {
+                    saveDeviceName(device, input, saveButton, saveStatus);
+                });
+                editor.append(input, saveButton);
+                nameCell.replaceChildren(editor, saveStatus);
+
+                addDeviceCell(row, device.manufacturer || "Unknown");
+                addDeviceCell(row, device.ip_address);
+                addDeviceCell(row, device.mac_address);
+                addDeviceCell(
+                    row,
+                    device.is_gateway ? "Default gateway" : "Discovered host"
+                );
+                addDeviceCell(row, formatTimestamp(device.first_seen));
+                addDeviceCell(row, formatTimestamp(device.last_seen));
+                addDeviceCell(
+                    row,
+                    device.seen_in_latest_scan
+                        ? "Seen"
+                        : "Not seen in latest scan"
+                );
+                addDeviceCell(row, device.last_arp_state || "Unknown");
+
+                const pingCell = document.createElement("td");
+                const pingLabel = document.createElement("span");
+                const pingState = device.last_ping_reachable;
+                pingLabel.className = "device-state " +
+                    (pingState === true
+                        ? "good"
+                        : pingState === false
+                            ? "caution"
+                            : "neutral");
+                pingLabel.textContent = pingState === true
+                    ? "Responded"
+                    : pingState === false
+                        ? "No ICMP response"
+                        : "Not tested";
+                pingCell.appendChild(pingLabel);
+                row.appendChild(pingCell);
+                body.appendChild(row);
+            }
+            scanTime.textContent =
+                "Last seen is based on ARP discovery. No ICMP response does not mean a device is offline.";
+            return true;
+        } catch (error) {
+            count.textContent = "Device history unavailable";
+            scanTime.textContent = error.message;
+            showTableMessage(
+                body,
+                "Could not load saved devices: " + error.message,
+                10
+            );
+            return false;
+        }
+    }
+
+    async function discoverDevices() {
+        const button = document.getElementById("discover-button");
+        const count = document.getElementById("device-count");
+        const scanTime = document.getElementById("device-scan-time");
+
+        button.disabled = true;
+        button.textContent = "Scanning subnet...";
+        count.textContent = "Discovery in progress...";
+
+        try {
+            const data = await fetchJSON("/api/devices");
+            count.textContent = data.devices_found + " neighbour(s) found";
+            scanTime.textContent =
+                "Network: " + data.network +
+                " · Interface: " + data.local_interface +
+                " · Addresses tested: " + data.addresses_tested +
+                " · Last scan: " + new Date().toLocaleTimeString();
+            await loadKnownDevices();
+        } catch (error) {
+            count.textContent = "Discovery failed";
+            scanTime.textContent = error.message;
+            showTableMessage(
+                document.getElementById("devices-body"),
+                "Could not retrieve device information: " + error.message,
+                10
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Discover devices";
+        }
+    }
+
+    function createSvgElement(tagName, attributes) {
+        const element = document.createElementNS(SVG_NS, tagName);
+        for (const [name, value] of Object.entries(attributes || {})) {
+            element.setAttribute(name, String(value));
+        }
+        return element;
+    }
+
+    function renderMetricSparklines(data) {
+        for (const [checkType, color] of Object.entries(CHECK_COLORS)) {
+            const chart = document.getElementById(checkType + "-sparkline");
+            const summary = document.getElementById(
+                checkType + "-trend-summary"
+            );
+            const points = data
+                .filter(point =>
+                    point.check_type === checkType &&
+                    Number.isFinite(Date.parse(point.timestamp))
+                )
+                .sort((left, right) =>
+                    Date.parse(left.timestamp) - Date.parse(right.timestamp)
+                )
+                .slice(-20);
+            const values = points
+                .filter(point =>
+                    point.latency_ms != null &&
+                    Number.isFinite(Number(point.latency_ms))
+                )
+                .map(point => Number(point.latency_ms));
+
+            chart.replaceChildren();
+            if (!values.length) {
+                chart.setAttribute(
+                    "aria-label",
+                    checkType.toUpperCase() + " latency trend, no data"
+                );
+                const empty = createSvgElement("text", {
+                    x: 80,
+                    y: 27,
+                    "text-anchor": "middle",
+                    fill: "#8294ad",
+                    "font-size": 10
+                });
+                empty.textContent = "No data";
+                chart.appendChild(empty);
+                summary.textContent = "No latency measurements";
+                continue;
+            }
+
+            const maxLatency = Math.max(10, ...values) * 1.15;
+            const coordinates = points.map((point, index) => {
+                const x = points.length === 1
+                    ? 80
+                    : 4 + index / (points.length - 1) * 152;
+                const hasLatency = point.latency_ms != null &&
+                    Number.isFinite(Number(point.latency_ms));
+                const y = hasLatency
+                    ? 39 - (Number(point.latency_ms) / maxLatency) * 34
+                    : null;
+                return { x, y, point };
+            });
+            let pathData = "";
+            let segmentOpen = false;
+            let latestMeasured = null;
+            for (const coordinate of coordinates) {
+                if (coordinate.y == null) {
+                    segmentOpen = false;
+                    continue;
+                }
+                pathData += (segmentOpen ? "L" : "M") +
+                    coordinate.x.toFixed(2) + " " +
+                    coordinate.y.toFixed(2) + " ";
+                segmentOpen = true;
+                latestMeasured = coordinate;
+            }
+            chart.appendChild(createSvgElement("line", {
+                x1: 0,
+                x2: 160,
+                y1: 40,
+                y2: 40,
+                stroke: "#2b3b52",
+                "stroke-width": 1
+            }));
+            chart.appendChild(createSvgElement("path", {
+                d: pathData.trim(),
+                fill: "none",
+                stroke: color,
+                "stroke-width": 2.5,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round"
+            }));
+            const marker = createSvgElement("circle", {
+                cx: latestMeasured.x,
+                cy: latestMeasured.y,
+                r: 3.5,
+                fill: color,
+                stroke: "#172438",
+                "stroke-width": 2
+            });
+            const markerTitle = createSvgElement("title");
+            markerTitle.textContent =
+                formatTimestamp(latestMeasured.point.timestamp) + " · " +
+                Number(latestMeasured.point.latency_ms).toFixed(2) + " ms";
+            marker.appendChild(markerTitle);
+            chart.appendChild(marker);
+            chart.setAttribute(
+                "aria-label",
+                checkType.toUpperCase() + " latency trend, " +
+                values.length + " measured readings"
+            );
+            summary.textContent =
+                "Latest " + values[values.length - 1].toFixed(2) +
+                " ms · " + values.length + " measured reading(s)";
+        }
+    }
+
+    function renderLatencyChart(history) {
+        const chart = document.getElementById("latency-chart");
+        const state = document.getElementById("latency-chart-state");
+        const legend = document.getElementById("latency-chart-legend");
+        const data = (Array.isArray(history.data) ? history.data : [])
+            .filter(point =>
+                point && Number.isFinite(Date.parse(point.timestamp))
+            )
+            .sort((left, right) =>
+                Date.parse(left.timestamp) - Date.parse(right.timestamp)
+            );
+        renderMetricSparklines(data);
+        chart.replaceChildren();
+        legend.replaceChildren();
+
+        for (const [name, color] of Object.entries(CHECK_COLORS)) {
+            const item = document.createElement("span");
+            item.className = "legend-item";
+            const swatch = document.createElement("span");
+            swatch.className = "legend-swatch";
+            swatch.style.backgroundColor = color;
+            const label = document.createElement("span");
+            label.textContent = name.toUpperCase();
+            item.append(swatch, label);
+            legend.appendChild(item);
+        }
+        const warningItem = document.createElement("span");
+        warningItem.className = "legend-item";
+        const warningSwatch = document.createElement("span");
+        warningSwatch.className = "legend-swatch";
+        warningSwatch.style.height = "0";
+        warningSwatch.style.borderTop = "2px dashed #fbbf24";
+        const warningLabel = document.createElement("span");
+        warningLabel.textContent = "WARNING THRESHOLD";
+        warningItem.append(warningSwatch, warningLabel);
+        legend.appendChild(warningItem);
+
+        if (!data.length) {
+            state.textContent = "No measurements in this time range.";
+            const message = createSvgElement("text", {
+                x: 450,
+                y: 145,
+                "text-anchor": "middle",
+                fill: "#91a2ba"
+            });
+            message.textContent = "No latency measurements available";
+            chart.appendChild(message);
+            return;
+        }
+
+        const width = 900;
+        const height = 300;
+        const margin = { top: 20, right: 24, bottom: 42, left: 58 };
+        const plotWidth = width - margin.left - margin.right;
+        const plotHeight = height - margin.top - margin.bottom;
+        const start = Date.parse(history.from);
+        const end = Date.parse(history.to);
+        const timeSpan = Math.max(1, end - start);
+        const values = data
+            .filter(point => point.latency_ms != null)
+            .map(point => Number(point.latency_ms))
+            .filter(Number.isFinite);
+        const maxLatency = Math.max(
+            chartWarningThresholdMs,
+            10,
+            ...values
+        ) * 1.1;
+        const x = value => margin.left +
+            ((Date.parse(value) - start) / timeSpan) * plotWidth;
+        const y = value => margin.top +
+            plotHeight - (Number(value) / maxLatency) * plotHeight;
+
+        for (let index = 0; index <= 4; index += 1) {
+            const latency = maxLatency * index / 4;
+            const line = createSvgElement("line", {
+                x1: margin.left,
+                x2: width - margin.right,
+                y1: y(latency),
+                y2: y(latency),
+                stroke: "#2b3b52",
+                "stroke-width": 1
+            });
+            const label = createSvgElement("text", {
+                x: margin.left - 10,
+                y: y(latency) + 4,
+                "text-anchor": "end",
+                fill: "#91a2ba",
+                "font-size": 11
+            });
+            label.textContent = Math.round(latency) + " ms";
+            chart.append(line, label);
+        }
+
+        const thresholdY = y(chartWarningThresholdMs);
+        chart.appendChild(createSvgElement("line", {
+            x1: margin.left,
+            x2: width - margin.right,
+            y1: thresholdY,
+            y2: thresholdY,
+            stroke: "#fbbf24",
+            "stroke-width": 1,
+            "stroke-dasharray": "5 4"
+        }));
+        const thresholdLabel = createSvgElement("text", {
+            x: width - margin.right,
+            y: thresholdY - 5,
+            "text-anchor": "end",
+            fill: "#fbbf24",
+            "font-size": 10
+        });
+        thresholdLabel.textContent =
+            chartWarningThresholdMs + " ms warning";
+        chart.appendChild(thresholdLabel);
+
+        const startLabel = createSvgElement("text", {
+            x: margin.left,
+            y: height - 12,
+            fill: "#91a2ba",
+            "font-size": 11
+        });
+        startLabel.textContent = new Date(start).toLocaleString();
+        const endLabel = createSvgElement("text", {
+            x: width - margin.right,
+            y: height - 12,
+            "text-anchor": "end",
+            fill: "#91a2ba",
+            "font-size": 11
+        });
+        endLabel.textContent = new Date(end).toLocaleString();
+        chart.append(startLabel, endLabel);
+
+        for (const [checkType, color] of Object.entries(CHECK_COLORS)) {
+            let pathData = "";
+            let segmentOpen = false;
+            let latestPoint = null;
+            for (const point of data) {
+                if (
+                    point.check_type !== checkType ||
+                    point.latency_ms == null ||
+                    !Number.isFinite(Number(point.latency_ms))
+                ) {
+                    if (point.check_type === checkType) {
+                        segmentOpen = false;
+                    }
+                    continue;
+                }
+                pathData += (segmentOpen ? "L" : "M") +
+                    x(point.timestamp).toFixed(2) + " " +
+                    y(point.latency_ms).toFixed(2) + " ";
+                segmentOpen = true;
+                latestPoint = point;
+            }
+            if (pathData) {
+                chart.appendChild(createSvgElement("path", {
+                    d: pathData.trim(),
+                    fill: "none",
+                    stroke: color,
+                    "stroke-width": 2
+                }));
+            }
+            if (latestPoint) {
+                const marker = createSvgElement("circle", {
+                    cx: x(latestPoint.timestamp),
+                    cy: y(latestPoint.latency_ms),
+                    r: 4,
+                    fill: color,
+                    stroke: "#172438",
+                    "stroke-width": 2
+                });
+                const title = createSvgElement("title");
+                title.textContent = checkType.toUpperCase() + " · " +
+                    formatTimestamp(latestPoint.timestamp) + " · " +
+                    Number(latestPoint.latency_ms).toFixed(2) + " ms";
+                marker.appendChild(title);
+                chart.appendChild(marker);
+            }
+        }
+        state.textContent = data.length + " recorded checks · " +
+            history.hours + " hour(s)";
+    }
+
+    async function loadLatencyHistory() {
+        const state = document.getElementById("latency-chart-state");
+        const hours = Number(document.getElementById("latency-range").value);
+        state.textContent = "Loading latency history...";
+        try {
+            const history = await fetchJSON(
+                "/api/history/latency?hours=" + encodeURIComponent(hours) +
+                "&limit=5000"
+            );
+            renderLatencyChart(history);
+            return true;
+        } catch (error) {
+            state.textContent = "Could not load latency history: " + error.message;
+            document.getElementById("latency-chart").replaceChildren();
+            return false;
+        }
+    }
+
+    async function loadHealth() {
+        const status = document.getElementById("health-status");
+        const summary = document.getElementById("health-summary");
+        const componentsNode = document.getElementById("health-components");
+        const problemsNode = document.getElementById("health-problems");
+        const thresholdsNode = document.getElementById("health-thresholds");
+        try {
+            const health = await fetchJSON("/api/health/assessment");
+            setStatus("health-status", health.overall_status);
+            summary.textContent = health.problems.length
+                ? health.problems.join(" ")
+                : "All recent connectivity checks are within configured thresholds.";
+            document.getElementById("last-successful-monitoring").textContent =
+                "Last successful monitoring: " +
+                formatTimestamp(health.last_successful_monitoring_timestamp);
+            chartWarningThresholdMs = health.thresholds.latency_warning_ms;
+            for (const [name, result] of Object.entries(latestChecks)) {
+                updateLatencyMeter(name, result);
+            }
+            componentsNode.replaceChildren();
+            for (const [name, component] of Object.entries(health.components)) {
+                const card = document.createElement("div");
+                card.className = "health-component";
+                const title = document.createElement("strong");
+                title.textContent = name.toUpperCase();
+                const componentStatus = document.createElement("span");
+                componentStatus.className = "status " +
+                    String(component.status || "Unknown").toLowerCase();
+                componentStatus.textContent = component.status || "Unknown";
+                const details = document.createElement("div");
+                details.className = "muted";
+                const latency = component.latency_ms == null
+                    ? "No latency"
+                    : Number(component.latency_ms).toFixed(2) + " ms";
+                details.textContent = latency + " · " +
+                    component.recent_failures + " recent failure(s)";
+                card.append(title, componentStatus, details);
+                componentsNode.appendChild(card);
+            }
+            problemsNode.replaceChildren();
+            for (const problem of health.problems) {
+                const item = document.createElement("li");
+                item.textContent = problem;
+                problemsNode.appendChild(item);
+            }
+            thresholdsNode.textContent =
+                "Degraded when latency exceeds " +
+                health.thresholds.latency_warning_ms + " ms or at least " +
+                health.thresholds.failure_count_threshold +
+                " checks fail within " +
+                health.thresholds.failure_window_minutes +
+                " minutes. Missing router ICMP replies alone do not prove an outage.";
+            return true;
+        } catch (error) {
+            setStatus("health-status", "unknown");
+            summary.textContent = "Could not load network health: " + error.message;
+            componentsNode.replaceChildren();
+            problemsNode.replaceChildren();
+            thresholdsNode.textContent = "";
+            return false;
+        }
+    }
+
+    async function refreshDashboard() {
+        if (refreshInProgress) {
+            return;
+        }
+        refreshInProgress = true;
+        const status = document.getElementById("app-status");
+        status.textContent = "REFRESHING";
+        status.className = "status unknown";
+        try {
+            const results = await Promise.all([
+                loadDiagnostics(),
+                loadNetwork(),
+                loadHistory(),
+                loadKnownDevices(),
+                loadHealth(),
+                loadLatencyHistory()
+            ]);
+            const successful = results.every(Boolean);
+            status.textContent = successful ? "CONNECTED" : "PARTIAL";
+            status.className = successful ? "status online" : "status degraded";
+            document.getElementById("last-updated").textContent =
+                (successful ? "Dashboard refreshed: " : "Dashboard partially refreshed: ") +
+                new Date().toLocaleTimeString();
+        } finally {
+            refreshInProgress = false;
+        }
+    }
+
+    async function runDiagnostics() {
+        const button = document.getElementById("diagnostics-button");
+
+        button.disabled = true;
+        button.textContent = "Running...";
+
+        try {
+            await fetchJSON("/api/monitor/run", {
+                method: "POST"
+            });
+            await refreshDashboard();
+        } catch (error) {
+            document.getElementById("last-updated").textContent =
+                "Diagnostic run failed: " + error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = "Run diagnostics now";
+        }
+    }
+
+    document.getElementById("latency-range").addEventListener(
+        "change",
+        loadLatencyHistory
+    );
+    refreshDashboard();
+
+    // Refresh displayed information every 15 seconds.
+    setInterval(refreshDashboard, 15000);
+</script>
+
+</body>
+</html>
